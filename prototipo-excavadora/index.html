@@ -520,7 +520,7 @@ function setupCam(){
     target=[pos[0]+cf[0]*14,1.1,pos[2]+cf[2]*14];
   }
   if(S.shake>0.002){const t=performance.now()/1000;
-    pos[1]+=Math.sin(t*43)*S.shake;target[1]+=Math.cos(t*37)*S.shake*.7;}
+    pos[1]+=Math.sin(t*31)*S.shake*.7;target[1]+=Math.cos(t*27)*S.shake*.45;}
   const norm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
   const fwd=norm([target[0]-pos[0],target[1]-pos[1],target[2]-pos[2]]);
   const r=norm([-fwd[2],0,fwd[0]]);
@@ -1155,7 +1155,7 @@ function updateTasks(dt){
   if(lvl>=2&&!S.anim){
     if(!S.carrying&&!S.pipeCool){
       for(const pp of S.pipes)if(pp.state==='wait'&&dist2(e.x,e.z,pp.x,pp.z)<4.6){
-        pp.state='carry';S.carrying=pp;S.shake=.06;
+        pp.state='carry';S.carrying=pp;S.shake=Math.max(S.shake,.025);
         showMsg('🛢️ Tubo agarrado: llévalo a la zona azul');beep(520,.14,'triangle',.12);updateHUD();break;}
     }else if(S.carrying&&dist2(e.x,e.z,15,18)<4.8){
       const pp=S.carrying;pp.state='done';
@@ -1187,7 +1187,7 @@ function updateTasks(dt){
       if(d<3.4&&Math.abs(e.speed)>.8){
         const push=(3.4-d)*2.6*Math.abs(e.speed)*.42;
         b.vx+=(b.x-e.x)/(d||1)*push*dt*8;b.vz+=(b.z-e.z)/(d||1)*push*dt*8;
-        S.shake=Math.max(S.shake,.05);
+        S.shake=Math.max(S.shake,.02);
       }
       b.x+=b.vx*dt;b.z+=b.vz*dt;b.rot+=b.vx*dt*.7;
       b.vx*=Math.pow(.08,dt);b.vz*=Math.pow(.08,dt);
@@ -1277,7 +1277,10 @@ function update(dt){
   e.cabV=angLerp(e.cabV,e.cab,Math.min(1,dt*3.2)); // el brazo pesa: sigue con retraso
   S.roll=lerp(S.roll,clamp(-S.turnRate*Math.abs(e.speed)*.045,-.34,.34),Math.min(1,dt*3));
   S.turnRate*=Math.pow(.25,dt);
-  S.shake=Math.max(0,S.shake-dt*.25)+(S.anim?.012:0)+(Math.abs(e.speed)>4?.004:0);
+  // vibración sutil con tope: se acerca a un objetivo fijo según dt (nunca crece por frame)
+  const shakeTarget=S.anim?.018:(Math.abs(e.speed)>4?.006:0);
+  S.shake+=(shakeTarget-S.shake)*Math.min(1,dt*(shakeTarget>S.shake?4:7));
+  if(!shakeTarget&&S.shake<.002)S.shake=0;
   if(S.mode==='drive'&&Math.abs(e.speed)>.6){
     if(!S.lastTrack||dist2(e.x,e.z,S.lastTrack.x,S.lastTrack.z)>.85){
       S.lastTrack={x:e.x,z:e.z};
