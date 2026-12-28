@@ -157,6 +157,13 @@ Alejandro pasó capturas de simuladores de construcción realistas de móvil y d
 - Verificado: `node --check` OK y prueba lógica con stubs DOM con perfil de Alejandro (3540 €, estándar, motor 2, cazo 1, garra 1, cantera): guardado conservado, excavar/descargar, 4 cámaras, tubo agarrado y entregado (+180 €), camino nivelado (+600 €), pila demolida (+450 €), bajar/subir, taller y trabajos sin errores.
 - **Publicación pendiente**: `upload_game` devolvió `version_limit_reached` (hay 10 versiones retenidas, 1.0.0–1.0.9, plan BASIC). La vía de catálogo con versión explícita 1.1.0 quedó preparada pero no completada porque el resultado de esa herramienta no pasó una comprobación de seguridad y no se siguieron sus pasos. Pendiente decidir: liberar/borrar versiones antiguas en PlayDrop o completar la subida 1.1.0 con aprobación de Alejandro. El enlace público sigue mostrando la v1.0.9.
 
+## Ajustes de usabilidad del issue #1 (2026-12-28)
+
+- Corregido el joystick flotante: vuelve a anclarse a la posición tocada y captura el puntero hasta soltarlo, incluso si el arrastre sale del canvas.
+- Separados los avisos del objetivo, minimapa y GPS; el minimapa ampliado reduce su tamaño para dejar espacio a la información GPS y los avisos. El joystick fijo queda por encima de los botones inferiores.
+- Verificado en navegador a 360×667 y 390×844: arrastre y liberación del joystick, minimapa normal/ampliado y ausencia de solapes entre avisos, GPS, objetivo y controles.
+- Perfil anterior sin el campo `tasks` conserva saldo (3.540 €), máquina y mejoras; las tareas nuevas reciben sus valores iniciales. Excavación y descarga con cazo grande completan 2 cargas y suman 300 €, persistidos en localStorage; las cuatro cámaras completan el ciclo.
+
 ## Pulido v1.0.13 (2026-12-28): revisión de código
 
 Revisión a fondo del prototipo mientras Alejandro conecta Gemini con el repo de GitHub (`alexcorralmo/obras-puerto-libre`, privado):

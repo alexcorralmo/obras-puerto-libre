@@ -28,7 +28,7 @@
   #msg.show{opacity:1}
   .controls{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;
     display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px;pointer-events:none}
-  #joy{pointer-events:none;position:fixed;left:14px;bottom:64px;opacity:.55;width:104px;height:104px;border-radius:50%;position:relative;flex:none;
+  #joy{pointer-events:none;position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);opacity:.55;width:104px;height:104px;border-radius:50%;flex:none;
     background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);touch-action:none}
   #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
     background:rgba(23,34,46,.85);border:3px solid #ffc53d;transform:translate(-50%,-50%)}
@@ -72,8 +72,8 @@
   #minimap{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 196px);z-index:6;
     width:112px;height:112px;border-radius:50%;border:3px solid rgba(255,255,255,.9);
     box-shadow:0 8px 22px rgba(20,40,60,.35);background:#79bd5c;cursor:pointer;transition:all .25s}
-  #minimap.big{width:min(86vw,340px);height:min(86vw,340px);z-index:9}
-  #minimap.big+#gpsInfo{top:calc(env(safe-area-inset-top,0px) + 196px + min(86vw,340px) + 8px);z-index:9}
+  #minimap.big{width:min(70vw,300px);height:min(70vw,300px);z-index:9}
+  #minimap.big+#gpsInfo{top:calc(env(safe-area-inset-top,0px) + 196px + min(70vw,300px) + 8px);z-index:9}
   #gpsInfo{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 314px);z-index:6;
     background:rgba(23,34,46,.88);color:#fff;font-weight:800;font-size:12px;border-radius:999px;
     padding:5px 11px;pointer-events:none}
@@ -121,6 +121,10 @@
   .statRow b{display:block;font-size:17px}.statRow span{font-size:11px;color:#6b7a89;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
   @media (max-width:760px){
     .pill{font-size:12px;padding:6px 9px}
+    #msg{left:auto;right:10px;top:calc(env(safe-area-inset-top,0px) + 220px);transform:none;
+      max-width:calc(100vw - 140px)}
+    body.gps-expanded #msg{top:calc(env(safe-area-inset-top,0px) + 196px + min(70vw,300px) + 8px);
+      max-width:calc(100vw - 180px)}
     #objective{font-size:12px}
     .pad{grid-template-columns:repeat(2,47px);gap:5px;padding:6px}
     .pad .lab{font-size:9px}
@@ -1385,6 +1389,7 @@ joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel
 let touchJoy=null;
 canvas.addEventListener('pointerdown',ev=>{
   touchJoy={id:ev.pointerId,x:ev.clientX,y:ev.clientY};
+  canvas.setPointerCapture(ev.pointerId);
   joy.active=true;joy.x=0;joy.y=0;S.inputYaw=S.camYaw;
   joyEl.style.left=(ev.clientX-52)+'px';joyEl.style.top=(ev.clientY-52)+'px';
   joyEl.style.bottom='auto';joyEl.style.opacity='1';
@@ -1407,7 +1412,10 @@ canvas.addEventListener('wheel',ev=>{ev.preventDefault();
 
 // ---------- GPS / minimapa ----------
 const mm=$('minimap'),mmx=mm.getContext('2d');
-$('minimap').addEventListener('click',()=>mm.classList.toggle('big'));
+$('minimap').addEventListener('click',()=>{
+  const expanded=mm.classList.toggle('big');
+  document.body.classList.toggle('gps-expanded',expanded);
+});
 function drawMinimap(){
   if(!S)return;
   const W2=340,sc=W2/86,ox=30,oz=24;
