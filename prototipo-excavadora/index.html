@@ -134,7 +134,14 @@
     #objective{font-size:11px}
     .card h1{font-size:27px}
   }
+  #rewardBtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 216px);z-index:7;
+    border:3px solid #fff;border-radius:999px;background:#7c5cd6;color:#fff;font-weight:900;
+    font-size:13px;padding:11px 14px;cursor:pointer;box-shadow:0 8px 22px rgba(20,40,60,.35)}
+  body.menu #rewardBtn{display:none!important}
+  .creditHead{margin:18px 0 2px;font-size:19px}
+  .creditNote{color:#4c5b6a;font-size:13px;line-height:1.4}
 </style>
+<script async src="https://assets.playdrop.ai/sdk/playdrop.js"></script>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -152,6 +159,7 @@
   <button class="pill iconbtn" id="musicBtn" title="Música">🎵</button>
 </div>
 <div id="msg"></div>
+<button id="rewardBtn" class="hidden">📺 Ver anuncio: +500 €</button>
 <canvas id="minimap" width="340" height="340" title="GPS"></canvas>
 <div id="gpsInfo">🧭 GPS</div>
 <div id="speedo"><b id="speedVal">0</b><span>KM/H</span></div>
@@ -211,6 +219,10 @@
     <h1>🔧 Taller</h1>
     <p>Tu máquina: <b id="machineName"></b> · Saldo: <b id="bankText"></b></p>
     <div id="shopList"></div>
+    <h2 class="creditHead">🪙 Tienda PlayDrop</h2>
+    <p class="creditNote">Artículos opcionales con créditos de PlayDrop. Nada de esto hace falta para jugar ni da ventaja injusta.</p>
+    <div id="creditList"></div>
+    <p class="creditNote" id="creditNote"></p>
     <button class="ghostBtn" id="shopClose">Seguir trabajando</button>
     <button class="ghostBtn" id="restartBtn">↻ Reiniciar contrato</button>
     <button class="ghostBtn" id="soundBtn">🔊 Sonido</button>
@@ -263,7 +275,7 @@ const MACHINES=[
  {name:'Mini excavadora',color:'#f5a623',dark:'#e09400',scale:1.0,speed:5.4,cap:1},
  {name:'Excavadora estándar',color:'#f97316',dark:'#d95d0b',scale:1.18,speed:6.4,cap:1},
  {name:'Excavadora PRO',color:'#e23b3b',dark:'#b92b2b',scale:1.36,speed:7.4,cap:2}];
-let P={bank:0,machine:0,motor:0,bucket:0,claw:0,zone2:false,zone3:false,contract:1,xp:0,tutorialDone:false,tasks:{pipes:0,road:0,blocks:0}};
+let P={bank:0,machine:0,motor:0,bucket:0,claw:0,zone2:false,zone3:false,contract:1,xp:0,tutorialDone:false,goldSkin:false,noAds:false,contractsSinceAd:0,lastInterstitialAt:0,tasks:{pipes:0,road:0,blocks:0}};
 try{const saved=JSON.parse(localStorage.getItem('obras-puerto-libre')||'null');
   if(saved)P={...P,...saved,tasks:{pipes:0,road:0,blocks:0,...(saved.tasks||{})}};}catch(e){}
 P.bank=Math.max(0,Math.floor(+P.bank||0));
@@ -271,8 +283,11 @@ P.machine=clamp(Math.floor(+P.machine||0),0,MACHINES.length-1);
 P.motor=clamp(Math.floor(+P.motor||0),0,3);P.bucket=clamp(Math.floor(+P.bucket||0),0,2);
 P.claw=clamp(Math.floor(+P.claw||0),0,3);P.contract=Math.max(1,Math.floor(+P.contract||1));
 P.xp=Math.max(0,Math.floor(+P.xp||0));P.zone2=!!P.zone2;P.zone3=!!P.zone3&&P.zone2;
+P.goldSkin=!!P.goldSkin;P.noAds=!!P.noAds;
+P.contractsSinceAd=clamp(Math.floor(+P.contractsSinceAd||0),0,99);
+P.lastInterstitialAt=Math.max(0,+P.lastInterstitialAt||0);
 function saveP(){try{localStorage.setItem('obras-puerto-libre',JSON.stringify(P));}catch(e){}}
-const machine=()=>MACHINES[P.machine];
+const machine=()=>P.goldSkin?{...MACHINES[P.machine],color:'#f5c542',dark:'#b7791f'}:MACHINES[P.machine];
 const capacity=()=>machine().cap+P.bucket;
 const driveSpeed=()=>machine().speed*(1+P.motor*.22);
 const MAT={tierra:{pay:120,c1:'#9a6b42',c2:'#a97a4c',c3:'#b98a58',label:'Tierra'},
@@ -1212,6 +1227,7 @@ function win(){
   const stars=S.t<75?'⭐⭐⭐':S.t<130?'⭐⭐':'⭐';
   $('winText').innerHTML=stars+'<br>Contrato '+P.contract+' completado en <b>'+fmtT(S.t)+'</b>.<br>Has ganado <b>'+S.money+' €</b> + bonus de <b>'+bonus+' €</b>.<br>Tu empresa es nivel <b>'+levelOf()+'</b>. El siguiente contrato pide '+Math.min(12,5+P.contract)+' cargas.';
   $('winOverlay').classList.remove('hidden');
+  maybeInterstitial();
 }
 function update(dt){
   if(S.playing&&S.loads<S.goal)S.t+=dt;
@@ -1496,6 +1512,135 @@ $('guideNext').addEventListener('click',()=>{
 });
 $('guideSkip').addEventListener('click',()=>guideEnd(true));
 
+
+// ---------- monetización PlayDrop (anuncios + tienda por créditos) ----------
+// Opcional y sin presión: recompensado solo si el jugador lo pide, interstitial
+// como mucho 1 cada 3 contratos y 3 minutos, nunca al abrir ni en mitad de tarea.
+// «Quitar anuncios» desactiva los interstitiales; el recompensado opcional se queda,
+// porque solo aparece si el jugador quiere el bonus. Sin SDK todo sigue igual.
+let pdSdk=null,rewardedReady=false,interstitialReady=false,adBusy=false;
+const CREDIT_ITEMS=[
+ {sku:'obras-monedas-5000',kind:'consumable',icon:'💶',name:'Pack de 5.000 €',priceCredits:50,
+  desc:'Dinero del juego para tu empresa, al instante. Consumible, puedes repetirlo.'},
+ {sku:'obras-skin-dorada',kind:'entitlement',icon:'✨',name:'Excavadora dorada',priceCredits:100,
+  desc:'Pintura dorada permanente y visible en tu máquina. Solo estética.'},
+ {sku:'obras-sin-anuncios',kind:'entitlement',icon:'🚫',name:'Quitar anuncios',priceCredits:150,
+  desc:'Sin anuncios entre contratos para siempre. El bonus opcional se queda.'}];
+function creditNote(t){const n=$('creditNote');if(n)n.textContent=t||'';}
+function renderCredits(){
+  const list=$('creditList');if(!list)return;
+  list.innerHTML=CREDIT_ITEMS.map(it=>{
+    const owned=it.sku==='obras-skin-dorada'?P.goldSkin:it.sku==='obras-sin-anuncios'?P.noAds:false;
+    return `<div class="shopItem"><div class="ic">${it.icon}</div>
+      <div class="tx"><b>${it.name}</b><span>${it.desc}</span></div>
+      <button class="buyBtn" data-credit="${it.sku}" ${owned?'disabled':''}>
+      ${owned?'Tuyo ✓':it.priceCredits+' créditos'}</button></div>`;}).join('');
+  document.querySelectorAll('[data-credit]').forEach(b=>
+    b.addEventListener('click',()=>buyCredit(b.dataset.credit)));
+  if(!pdSdk)creditNote('La tienda por créditos solo funciona dentro de PlayDrop.');
+}
+function shopError(e){
+  const code=(e&&(e.code||e.message))||'';
+  if(String(code).includes('user_denied'))return 'Compra cancelada, sin problema.';
+  if(String(code).includes('insufficient_funds'))return 'No tienes créditos suficientes en PlayDrop.';
+  return 'No se pudo completar la compra. Inténtalo otra vez en un momento.';
+}
+async function buyCredit(sku){
+  const it=CREDIT_ITEMS.find(x=>x.sku===sku);if(!it)return false;
+  if(!pdSdk||!pdSdk.shop||!pdSdk.shop.purchase){
+    creditNote('La tienda por créditos solo funciona dentro de PlayDrop.');return false;}
+  try{
+    creditNote('Abriendo la compra de PlayDrop…');
+    const receipt=await pdSdk.shop.purchase({kind:it.kind,sku:it.sku,
+      displayName:it.name.slice(0,40),priceCredits:it.priceCredits});
+    const id=receipt&&(receipt.id||receipt.receiptId||receipt.purchaseId);
+    if(it.kind==='consumable'){
+      P.bank+=5000;saveP();updateHUD();
+      if(id&&pdSdk.shop.consume)await pdSdk.shop.consume(id);
+      showMsg('💶 ¡+5.000 € para tu empresa!');
+    }else{
+      if(it.sku==='obras-skin-dorada')P.goldSkin=true;
+      if(it.sku==='obras-sin-anuncios')P.noAds=true;
+      saveP();
+      if(id&&pdSdk.shop.grant)await pdSdk.shop.grant(id);
+      showMsg(it.sku==='obras-skin-dorada'?'✨ ¡Excavadora dorada!':'🚫 Anuncios desactivados');
+    }
+    creditNote('¡Gracias por apoyar Puerto Libre! 🏗️');
+    renderCredits();refreshStart();
+    return true;
+  }catch(e){creditNote(shopError(e));return false;}
+}
+async function restoreEntitlements(){
+  if(!pdSdk||!pdSdk.shop||!pdSdk.shop.receipts)return;
+  try{
+    const res=await pdSdk.shop.receipts({kind:'entitlement',status:'GRANTED'});
+    const list=Array.isArray(res)?res:(res&&res.receipts)||[];
+    for(const r of list){
+      const sku=r&&(r.sku||r.productSku);
+      if(sku==='obras-skin-dorada')P.goldSkin=true;
+      if(sku==='obras-sin-anuncios')P.noAds=true;
+    }
+    saveP();renderCredits();
+  }catch(e){}
+}
+function adStatus(res){return typeof res==='string'?res:(res&&(res.status||res.result))||'';}
+async function loadRewarded(){
+  rewardedReady=false;const b=$('rewardBtn');if(b)b.classList.add('hidden');
+  if(!pdSdk||!pdSdk.ads||!pdSdk.ads.rewarded)return;
+  try{
+    const res=await pdSdk.ads.rewarded.load();
+    rewardedReady=adStatus(res)==='ready';
+    if(rewardedReady&&b)b.classList.remove('hidden');
+  }catch(e){rewardedReady=false;}
+}
+async function showRewarded(){
+  if(adBusy||!rewardedReady||!pdSdk||!pdSdk.ads||!pdSdk.ads.rewarded)return false;
+  adBusy=true;rewardedReady=false;
+  const b=$('rewardBtn');if(b)b.classList.add('hidden');
+  try{
+    const res=await pdSdk.ads.rewarded.show();
+    if(adStatus(res)==='completed'){
+      P.bank+=500;saveP();updateHUD();
+      showMsg('📺 ¡Bonus de 500 €! Gracias por apoyar la obra');
+      adBusy=false;setTimeout(loadRewarded,4000);return true;
+    }
+    showMsg('Anuncio cerrado, sin bonus esta vez');
+  }catch(e){showMsg('El anuncio no pudo mostrarse');}
+  adBusy=false;setTimeout(loadRewarded,4000);return false;
+}
+async function loadInterstitial(){
+  interstitialReady=false;
+  if(P.noAds||!pdSdk||!pdSdk.ads||!pdSdk.ads.interstitial)return;
+  try{
+    const res=await pdSdk.ads.interstitial.load();
+    interstitialReady=adStatus(res)==='ready';
+  }catch(e){interstitialReady=false;}
+}
+async function maybeInterstitial(){
+  P.contractsSinceAd=(P.contractsSinceAd||0)+1;saveP();
+  if(P.noAds||adBusy||!interstitialReady)return false;
+  if(P.contractsSinceAd<3)return false;
+  if(Date.now()-(P.lastInterstitialAt||0)<3*60*1000)return false;
+  adBusy=true;interstitialReady=false;
+  try{await pdSdk.ads.interstitial.show();}catch(e){}
+  P.contractsSinceAd=0;P.lastInterstitialAt=Date.now();saveP();
+  adBusy=false;setTimeout(loadInterstitial,4000);return true;
+}
+async function initPlayDrop(){
+  try{
+    for(let i=0;i<40&&!(window.playdrop&&playdrop.init);i++)
+      await new Promise(r=>setTimeout(r,250));
+    if(!(window.playdrop&&playdrop.init)){renderCredits();return;}
+    pdSdk=await playdrop.init();
+    if(pdSdk&&pdSdk.host&&pdSdk.host.ready)pdSdk.host.ready();
+  }catch(e){pdSdk=null;}
+  renderCredits();
+  if(pdSdk){restoreEntitlements();loadRewarded();loadInterstitial();}
+}
+window.__obrasMonetization={buyCredit,showRewarded,maybeInterstitial,loadRewarded,
+  loadInterstitial,restoreEntitlements,renderCredits,
+  setSdk:s=>{pdSdk=s;},getState:()=>({rewardedReady,interstitialReady,hasSdk:!!pdSdk})};
+
 // ---------- arranque ----------
 function refreshStart(){
   $('startBank').textContent=fmtMoney(P.bank);
@@ -1542,7 +1687,7 @@ function renderShop(){
   }));
 }
 let wasPlaying=false;
-function openShop(){wasPlaying=S.playing;S.playing=false;renderShop();
+function openShop(){wasPlaying=S.playing;S.playing=false;renderShop();renderCredits();
   $('shopOverlay').classList.remove('hidden');}
 function closeShop(){$('shopOverlay').classList.add('hidden');
   if(wasPlaying&&S.loads<S.goal)S.playing=true;}
@@ -1572,7 +1717,8 @@ $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;
   setMusic(soundOn);});
 addEventListener('contextmenu',ev=>ev.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveP();});
-reset();refreshStart();
+$('rewardBtn').addEventListener('click',showRewarded);
+reset();refreshStart();renderCredits();initPlayDrop();
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;

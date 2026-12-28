@@ -174,3 +174,10 @@ Revisión a fondo del prototipo mientras Alejandro conecta Gemini con el repo de
 - **Rendimiento**: polígonos fuera de pantalla descartados, edificios lejanos sin generar, minimapa a ~10 fps en vez de cada frame, velocímetro solo cuando cambia, topes de partículas y marcas de oruga.
 - Objetivo contextual al transportar tubos, dinero con formato español, sin menú contextual al mantener pulsado y guardado al ocultar la pestaña.
 - Verificado: `node --check` y prueba con stubs DOM (guardado conservado, excavar/descargar +300 € con cazo grande, 4 cámaras, taller, trabajos, bajar/subir y dibujo sin errores).
+
+## Monetización PlayDrop (v1.1.0, 2026-12-28)
+Alejandro pidió anuncios y venta por créditos en este juego (a diferencia de Ronda Cero). Implementado con SDK PlayDrop (requiere subida por paquete con catálogo; la vía HTML simple lo rechaza):
+- Anuncio recompensado opcional «📺 Ver anuncio: +500 €», solo visible si load() devuelve ready; recompensa solo si completed.
+- Interstitial como mucho 1 cada 3 contratos y 3 minutos, solo al completar contrato, nunca al abrir ni en mitad de tarea.
+- Tienda por créditos en el taller: pack 5.000 € del juego (consumible, 50 créditos), excavadora dorada visible (entitlement, 100 créditos) y quitar anuncios (entitlement, 150 créditos; desactiva interstitiales, el recompensado opcional se queda). Entitlements restaurados al arrancar vía receipts.
+- Sin SDK (fuera de PlayDrop) el juego funciona igual y la tienda avisa. Créditos = moneda de PlayDrop, no euros; creador 50% compras según guía oficial.
