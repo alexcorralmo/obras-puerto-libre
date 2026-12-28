@@ -11,17 +11,18 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#17222e}
   #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
   .hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:10px;right:10px;
-    display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
+    display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;pointer-events:none;z-index:5}
   .pill{background:rgba(255,255,255,.92);border:2px solid rgba(23,34,46,.12);border-radius:14px;
     padding:8px 12px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(20,40,60,.18);white-space:nowrap}
   .pill small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6b7a89;font-weight:700}
-  #objective{flex:1;text-align:center;background:#17222e;color:#fff;border-color:#17222e}
+  #objective{flex:1 1 100%;order:3;text-align:center;background:#17222e;color:#fff;border-color:#17222e}
   #objective small{color:#ffc53d}
-  .iconbtn{pointer-events:auto;cursor:pointer;border:3px solid rgba(255,255,255,.85);background:rgba(23,34,46,.88);color:#fff;border-radius:50%;width:46px;height:46px;padding:0;font-size:20px;flex:none}
+  .iconbtn{pointer-events:auto;cursor:pointer;border:3px solid rgba(255,255,255,.85);background:rgba(23,34,46,.88);color:#fff;border-radius:50%;width:42px;height:42px;padding:0;font-size:18px;flex:none;margin-left:auto}
+  .iconbtn~.iconbtn{margin-left:0}
   #speedo{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px);z-index:6;width:78px;height:78px;border-radius:50%;background:rgba(23,34,46,.88);border:3px solid rgba(255,255,255,.85);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 8px 22px rgba(20,40,60,.35)}
   #speedo b{font-size:24px;line-height:1}#speedo span{font-size:10px;letter-spacing:.1em;color:#ffc53d;font-weight:900}
   body.menu #speedo{display:none!important}
-  #msg{position:fixed;left:50%;top:132px;transform:translateX(-50%);z-index:5;pointer-events:none;
+  #msg{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 196px);transform:translateX(-50%);z-index:5;pointer-events:none;
     background:rgba(23,34,46,.88);color:#fff;font-weight:700;font-size:14px;border-radius:999px;
     padding:8px 16px;opacity:0;transition:opacity .25s;max-width:92vw;text-align:center}
   #msg.show{opacity:1}
@@ -68,11 +69,12 @@
   .buyBtn:disabled{background:#c3ccd5;cursor:default}
   .ghostBtn{display:block;width:100%;margin-top:10px;padding:13px;border:2px solid #d7e0e8;
     border-radius:16px;cursor:pointer;background:#fff;font-size:16px;font-weight:800;color:#17222e}
-  #minimap{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 128px);z-index:6;
-    width:124px;height:124px;border-radius:50%;border:3px solid rgba(255,255,255,.9);
+  #minimap{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 196px);z-index:6;
+    width:112px;height:112px;border-radius:50%;border:3px solid rgba(255,255,255,.9);
     box-shadow:0 8px 22px rgba(20,40,60,.35);background:#79bd5c;cursor:pointer;transition:all .25s}
-  #minimap.big{width:min(86vw,340px);height:min(86vw,340px)}
-  #gpsInfo{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 256px);z-index:6;
+  #minimap.big{width:min(86vw,340px);height:min(86vw,340px);z-index:9}
+  #minimap.big+#gpsInfo{top:calc(env(safe-area-inset-top,0px) + 196px + min(86vw,340px) + 8px);z-index:9}
+  #gpsInfo{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 314px);z-index:6;
     background:rgba(23,34,46,.88);color:#fff;font-weight:800;font-size:12px;border-radius:999px;
     padding:5px 11px;pointer-events:none}
   #progressWrap{height:8px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:6px;overflow:hidden}
@@ -80,7 +82,7 @@
   #walkBtn{pointer-events:auto;flex:none;width:76px;height:76px;border-radius:50%;cursor:pointer;
     border:4px solid #fff;background:#2e7fb8;color:#fff;font-weight:900;font-size:13px;line-height:1.15;
     box-shadow:0 8px 22px rgba(20,40,60,.35);touch-action:none}
-  #guide{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:8;
+  #guide{position:fixed;left:10px;right:96px;bottom:calc(env(safe-area-inset-bottom,0px) + 126px);z-index:8;
     display:flex;gap:10px;align-items:flex-end;pointer-events:none}
   #guideFace{flex:none;width:64px;height:64px;border-radius:50%;background:#ffc53d;border:3px solid #fff;
     font-size:38px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,40,60,.35)}
@@ -260,6 +262,11 @@ const MACHINES=[
 let P={bank:0,machine:0,motor:0,bucket:0,claw:0,zone2:false,zone3:false,contract:1,xp:0,tutorialDone:false,tasks:{pipes:0,road:0,blocks:0}};
 try{const saved=JSON.parse(localStorage.getItem('obras-puerto-libre')||'null');
   if(saved)P={...P,...saved,tasks:{pipes:0,road:0,blocks:0,...(saved.tasks||{})}};}catch(e){}
+P.bank=Math.max(0,Math.floor(+P.bank||0));
+P.machine=clamp(Math.floor(+P.machine||0),0,MACHINES.length-1);
+P.motor=clamp(Math.floor(+P.motor||0),0,3);P.bucket=clamp(Math.floor(+P.bucket||0),0,2);
+P.claw=clamp(Math.floor(+P.claw||0),0,3);P.contract=Math.max(1,Math.floor(+P.contract||1));
+P.xp=Math.max(0,Math.floor(+P.xp||0));P.zone2=!!P.zone2;P.zone3=!!P.zone3&&P.zone2;
 function saveP(){try{localStorage.setItem('obras-puerto-libre',JSON.stringify(P));}catch(e){}}
 const machine=()=>MACHINES[P.machine];
 const capacity=()=>machine().cap+P.bucket;
@@ -349,7 +356,8 @@ function reset(){
 }
 const keys={};
 let particles=[],floaters=[];
-function burst(x,y,z,color,n=16){for(let i=0;i<n;i++)particles.push({x,y,z,vx:(Math.random()-.5)*4,vy:2+Math.random()*3.5,vz:(Math.random()-.5)*4,life:.7+Math.random()*.5,color,r:.12+Math.random()*.2});}
+function burst(x,y,z,color,n=16){if(particles.length>220)particles.splice(0,particles.length-220);
+  for(let i=0;i<n;i++)particles.push({x,y,z,vx:(Math.random()-.5)*4,vy:2+Math.random()*3.5,vz:(Math.random()-.5)*4,life:.7+Math.random()*.5,color,r:.12+Math.random()*.2});}
 function floater(x,y,z,text,color='#2e9e4f'){floaters.push({x,y,z,text,color,life:1.4});}
 let joy={x:0,y:0,active:false};
 
@@ -440,6 +448,7 @@ addEventListener('keydown',()=>initAudio(),{once:false});
 
 // ---------- HUD ----------
 const $=id=>document.getElementById(id);
+const fmtMoney=n=>Math.round(n).toLocaleString('es-ES')+' €';
 function fmtT(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
 function updateHUD(){
   $('loads').textContent=S.loads+' / '+S.goal;
@@ -447,9 +456,10 @@ function updateHUD(){
   $('contractLabel').textContent='Contrato '+P.contract+' · Empresa nivel '+levelOf();
   const lv=levelOf(),x0=xpForLevel(lv),x1=xpForLevel(lv+1);
   $('xpBar').style.width=Math.round(clamp((P.xp-x0)/Math.max(1,x1-x0),0,1)*100)+'%';
-  $('money').textContent=P.bank+' €';
+  $('money').textContent=fmtMoney(P.bank);
   
-  $('objText').textContent=S.filled?'Descarga el cazo en el camión 🚛':
+  $('objText').textContent=S.carrying?'Lleva el tubo a la zona azul 🛢️':
+    S.filled?'Descarga el cazo en el camión 🚛':
     (S.loads>=S.goal?'¡Contrato completado!':'Excava tierra de un montón ⛏️');
   $('actionBtn').innerHTML=S.filled?'🚛<br>DESCARGAR':'⛏️<br>EXCAVAR';
 }
@@ -540,6 +550,7 @@ function poly(pts,color,depthBias=0){
   if(clipped.length<3)return;
   const f=focal();
   const pr=clipped.map(c=>[W/2+c[0]*f/c[2],H*0.55-c[1]*f/c[2],c[2]]);
+  if(pr.every(p=>p[0]<-90||p[0]>W+90||p[1]<-90||p[1]>H+90))return;
   const d=pr.reduce((a,p)=>a+p[2],0)/pr.length+depthBias;
   polys.push({pr,color:fog(color,d),d,layer:LAYER});
 }
@@ -682,6 +693,7 @@ function drawScene(){
   // edificios del pueblo: tejado a dos aguas, ventanas, puerta y toldo
   const roofCols=['#c65b4e','#2e8f86','#e08a3c','#7c5cd6','#b84a6e'];
   for(const b of buildings){
+    if(dist2(b.x,b.z,S.ex.x,S.ex.z)>78)continue;
     shadow(b.x,b.z,5,5);
     flatBox(b.x,b.z,b.w,b.d,b.h,b.c);
     flatBox(b.x,b.z,b.w+.3,b.d+.3,.35,'#ffffff',b.h-.05);
@@ -1111,7 +1123,10 @@ function updateAnim(dt){
     if(t<.45){const k=t/.45;e.boom=lerp(a.from.boom,.12,k);e.stick=lerp(a.from.stick,-.95,k);e.bucket=lerp(a.from.bucket,-1.7,k);}
     else if(t<.7){const k=(t-.45)/.25;e.bucket=lerp(-1.7,-.55,k);}
     else{const k=(t-.7)/.3;e.boom=lerp(.12,.95,k);e.stick=lerp(-.95,-.45,k);}
-    if(t>=1){S.filled=true;S.mat=a.mat;a.pile.left=Math.max(0,a.pile.left-capacity());S.anim=null;
+    if(t>=1){S.filled=true;S.mat=a.mat;a.pile.left=Math.max(0,a.pile.left-capacity());
+      if(a.pile.left<=0){a.pile.left=3+Math.floor(Math.random()*3);
+        setTimeout(()=>{if(S)showMsg('⛏️ Ha llegado material nuevo a un montón');},6000);}
+      S.anim=null;
       burst(S.ex.x,1.6,S.ex.z,'#a97a4c',18);showMsg('¡Cazo de '+MAT[S.mat].label+'! Al camión 🚛');beep(660,.15,'triangle',.12);updateHUD();}
   }else{
     if(t<.5){const k=t/.5;e.boom=lerp(a.from.boom,1.05,k);e.stick=lerp(a.from.stick,-.3,k);}
@@ -1137,7 +1152,7 @@ function updateTasks(dt){
     if(!S.carrying&&!S.pipeCool){
       for(const pp of S.pipes)if(pp.state==='wait'&&dist2(e.x,e.z,pp.x,pp.z)<4.6){
         pp.state='carry';S.carrying=pp;S.shake=.06;
-        showMsg('🛢️ Tubo agarrado: llévalo a la zona azul');beep(520,.14,'triangle',.12);break;}
+        showMsg('🛢️ Tubo agarrado: llévalo a la zona azul');beep(520,.14,'triangle',.12);updateHUD();break;}
     }else if(S.carrying&&dist2(e.x,e.z,15,18)<4.8){
       const pp=S.carrying;pp.state='done';
       pp.x=13.4+S.pipesDone*1.7;pp.z=18;S.carrying=null;S.pipesDone++;S.pipeCool=1.5;
@@ -1264,12 +1279,13 @@ function update(dt){
       S.lastTrack={x:e.x,z:e.z};
       const r=[Math.cos(e.h),-Math.sin(e.h)];
       for(const side of[-1.02,1.02])S.tracks.push({x:e.x+r[0]*side*machine().scale,z:e.z+r[1]*side*machine().scale,h:e.h});
-      if(S.tracks.length>240)S.tracks.splice(0,S.tracks.length-240);
+      if(S.tracks.length>160)S.tracks.splice(0,S.tracks.length-160);
     }
   }
   S.delivery.x+=S.delivery.v*dt;if(S.delivery.x>70)S.delivery.x=-70;
   updateTasks(dt);
-  const sv=$('speedVal');if(sv)sv.textContent=Math.round(Math.abs(e.speed)*4);
+  const kmh=Math.round(Math.abs(e.speed)*4);
+  if(kmh!==S.lastKmh){S.lastKmh=kmh;const sv=$('speedVal');if(sv)sv.textContent=kmh;}
   for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.vy-=9*dt;if(p.y<.1){p.y=.1;p.vy=0;}}
   particles=particles.filter(p=>p.life>0);
   for(const f of floaters){f.life-=dt;f.y+=dt*1.6;}
@@ -1278,13 +1294,13 @@ function update(dt){
     if(P.bank>=500){P.bank-=500;P.zone2=true;saveP();updateHUD();sWin();
       showMsg('¡Cantera desbloqueada! Grava a 260 € ⛏️');burst(24,2,6,'#f5c542',26);}
     else if(!S.zoneMsg||S.t-S.zoneMsg>4){S.zoneMsg=S.t;
-      showMsg('La cantera cuesta 500 € (tienes '+P.bank+' €)');}
+      showMsg('La cantera cuesta 500 € (tienes '+fmtMoney(P.bank)+')');}
   }
   if(S.playing&&P.zone2&&!P.zone3&&dist2(e.x,e.z,34,24)<5){
     if(P.bank>=1500){P.bank-=1500;P.zone3=true;saveP();updateHUD();sWin();
       showMsg('¡Veta de oro desbloqueada! 520 € por cazo ✨');burst(34,2,22,'#f5c542',30);}
     else if(!S.zoneMsg||S.t-S.zoneMsg>4){S.zoneMsg=S.t;
-      showMsg('La veta de oro cuesta 1.500 € (tienes '+P.bank+' €)');}
+      showMsg('La veta de oro cuesta 1.500 € (tienes '+fmtMoney(P.bank)+')');}
   }
   if(S.mode==='drive'&&Math.abs(e.speed)>3&&Math.random()<.35)
     particles.push({x:e.x-Math.sin(e.h)*2,y:.4,z:e.z-Math.cos(e.h)*2,
@@ -1311,7 +1327,8 @@ function update(dt){
   S.camX=lerp(S.camX,focus.x,Math.min(1,dt*5));
   S.camZ=lerp(S.camZ,focus.z,Math.min(1,dt*5));
   engineSound();
-  guideTick(dt);drawMinimap();
+  guideTick(dt);
+  S.mmT=(S.mmT||0)+dt;if(S.mmT>.1){S.mmT=0;drawMinimap();}
 }
 
 // ---------- entrada ----------
@@ -1470,7 +1487,7 @@ $('guideSkip').addEventListener('click',()=>guideEnd(true));
 
 // ---------- arranque ----------
 function refreshStart(){
-  $('startBank').textContent=P.bank+' €';
+  $('startBank').textContent=fmtMoney(P.bank);
   $('startMachine').textContent=machine().name.replace('Excavadora ','');
   $('startLevel').textContent='Nivel '+levelOf();
   document.body.classList.add('menu');
@@ -1499,7 +1516,7 @@ const SHOP=[
   desc:l=>l>=2?'Ya tienes la mejor máquina':'Siguiente: '+MACHINES[l+1].name+' (más grande y rápida)'}];
 function renderShop(){
   $('machineName').textContent=machine().name;
-  $('bankText').textContent=P.bank+' €';
+  $('bankText').textContent=fmtMoney(P.bank);
   $('shopList').innerHTML=SHOP.map(it=>{
     const lvl=P[it.key],maxed=lvl>=it.max,price=maxed?null:it.price(lvl);
     return `<div class="shopItem"><div class="ic">${it.icon}</div>
@@ -1542,6 +1559,8 @@ $('restartBtn').addEventListener('click',()=>{closeShop();startGame();});
 $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;
   $('soundBtn').textContent=soundOn?'🔊 Sonido':'🔇 Silencio';
   setMusic(soundOn);});
+addEventListener('contextmenu',ev=>ev.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveP();});
 reset();refreshStart();
 let last=performance.now();
 function loop(now){

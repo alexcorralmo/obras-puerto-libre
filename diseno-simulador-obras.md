@@ -156,3 +156,14 @@ Alejandro pasó capturas de simuladores de construcción realistas de móvil y d
 - Se mantiene todo: GPS con ruta, Paco, bajar a pie, taller/mejoras visibles, trabajos por nivel, cantera/oro, música, menú inicio y guardado compatible (se añade `tasks` al guardado sin borrar banco/mejoras).
 - Verificado: `node --check` OK y prueba lógica con stubs DOM con perfil de Alejandro (3540 €, estándar, motor 2, cazo 1, garra 1, cantera): guardado conservado, excavar/descargar, 4 cámaras, tubo agarrado y entregado (+180 €), camino nivelado (+600 €), pila demolida (+450 €), bajar/subir, taller y trabajos sin errores.
 - **Publicación pendiente**: `upload_game` devolvió `version_limit_reached` (hay 10 versiones retenidas, 1.0.0–1.0.9, plan BASIC). La vía de catálogo con versión explícita 1.1.0 quedó preparada pero no completada porque el resultado de esa herramienta no pasó una comprobación de seguridad y no se siguieron sus pasos. Pendiente decidir: liberar/borrar versiones antiguas en PlayDrop o completar la subida 1.1.0 con aprobación de Alejandro. El enlace público sigue mostrando la v1.0.9.
+
+## Pulido v1.0.13 (2026-12-28): revisión de código
+
+Revisión a fondo del prototipo mientras Alejandro conecta Gemini con el repo de GitHub (`alexcorralmo/obras-puerto-libre`, privado):
+
+- **HUD móvil sin solapes**: la fila superior (cargas, dinero y 5 botones) desbordaba en vertical; ahora el objetivo va en segunda fila a todo ancho, botones más pequeños, y minimapa/GPS/mensaje recolocados sin taparse (también con el GPS ampliado). La burbuja de Paco ya no tapa el velocímetro.
+- **Montones que se reponen**: un contrato de hasta 12 cargas podía quedarse sin material si la cantera estaba cerrada (solo 11 de tierra); ahora cada montón agotado se repone con material nuevo.
+- **Guardado validado** al cargar (banco, máquina, mejoras, contrato, XP y zonas con límites): un guardado corrupto ya no rompe el juego; saldo intacto en la prueba con su perfil (3.540 €).
+- **Rendimiento**: polígonos fuera de pantalla descartados, edificios lejanos sin generar, minimapa a ~10 fps en vez de cada frame, velocímetro solo cuando cambia, topes de partículas y marcas de oruga.
+- Objetivo contextual al transportar tubos, dinero con formato español, sin menú contextual al mantener pulsado y guardado al ocultar la pestaña.
+- Verificado: `node --check` y prueba con stubs DOM (guardado conservado, excavar/descargar +300 € con cazo grande, 4 cámaras, taller, trabajos, bajar/subir y dibujo sin errores).
